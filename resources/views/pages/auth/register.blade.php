@@ -7,22 +7,58 @@
 
         <form method="POST" action="{{ route('register.store') }}" class="flex flex-col gap-6">
             @csrf
-            <!-- Name -->
+            <!-- Lastname -->
             <flux:input
-                name="name"
-                :label="__('Name')"
-                :value="old('name')"
+                name="lastname"
+                :label="__('Фамилия')"
+                :value="old('lastname')"
                 type="text"
                 required
                 autofocus
-                autocomplete="name"
-                :placeholder="__('Full name')"
+                autocomplete="lastname"
+                :placeholder="__('Фамилия')"
+            />
+
+            <!-- Firstname -->
+            <flux:input
+                name="firstname"
+                :label="__('Имя')"
+                :value="old('firstname')"
+                type="text"
+                required
+                autofocus
+                autocomplete="firstname"
+                :placeholder="__('Имя')"
+            />
+            
+            <!-- Middlename -->
+            <flux:input
+                name="middlename"
+                :label="__('Отчество')"
+                :value="old('middlename')"
+                type="text"
+                required
+                autofocus
+                autocomplete="middlename"
+                :placeholder="__('Отчество')"
+            />
+
+            <!-- Tel -->
+            <flux:input
+                name="tel"
+                :label="__('Телефон')"
+                :value="old('tel')"
+                type="tel"
+                required
+                autofocus
+                autocomplete="tel"
+                :placeholder="__('Телефон')"
             />
 
             <!-- Email Address -->
             <flux:input
                 name="email"
-                :label="__('Email address')"
+                :label="__('Почта')"
                 :value="old('email')"
                 type="email"
                 required
@@ -30,14 +66,26 @@
                 placeholder="email@example.com"
             />
 
+            <!-- Login -->
+            <flux:input
+                name="login"
+                :label="__('Логин')"
+                :value="old('login')"
+                type="text"
+                required
+                autofocus
+                autocomplete="login"
+                :placeholder="__('Логин')"
+            />
+
             <!-- Password -->
             <flux:input
                 name="password"
-                :label="__('Password')"
+                :label="__('Пароль')"
                 type="password"
                 required
                 autocomplete="new-password"
-                :placeholder="__('Password')"
+                :placeholder="__('Пароль')"
                 passwordrules="{{ \Illuminate\Validation\Rules\Password::defaults()->toPasswordRulesString() }}"
                 viewable
             />
@@ -45,18 +93,18 @@
             <!-- Confirm Password -->
             <flux:input
                 name="password_confirmation"
-                :label="__('Confirm password')"
+                :label="__('Повтор пароля')"
                 type="password"
                 required
                 autocomplete="new-password"
-                :placeholder="__('Confirm password')"
+                :placeholder="__('Повтор пароля')"
                 passwordrules="{{ \Illuminate\Validation\Rules\Password::defaults()->toPasswordRulesString() }}"
                 viewable
             />
 
             <div class="flex items-center justify-end">
                 <flux:button type="submit" variant="primary" class="w-full" data-test="register-user-button">
-                    {{ __('Create account') }}
+                    {{ __('Создать аккаунт') }}
                 </flux:button>
             </div>
         </form>
