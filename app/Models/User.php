@@ -30,7 +30,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  */
 #[Fillable(['lastname', 'firstname', 'middlename', 'login', 'tel', 'email', 'password'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
-class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
+class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
@@ -47,6 +47,16 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'password' => 'hashed',
         ];
     }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+    public function fullName(): string
+    {
+        return trim("{$this->lastname} {$this->firstname} {$this->middlename}");
+    }
+
 
     /**
      * Get the user's initials

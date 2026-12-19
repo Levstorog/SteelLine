@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 //     Route::view('dashboard', 'dashboard')->name('dashboard');
 // });
 
-Route::redirect('/', '/login');
+Route::redirect('/', '/login')->name('home');
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', function (Request $request) {
