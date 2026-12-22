@@ -48,6 +48,10 @@ class User extends Authenticatable
         ];
     }
 
+    protected $attributes = [
+        'role' => 'user',
+    ];
+
     public function isAdmin(): bool
     {
         return $this->role === 'admin';

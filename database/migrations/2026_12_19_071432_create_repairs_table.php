@@ -13,9 +13,12 @@ return new class extends Migration
     {
         Schema::create('repairs', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->constrained();
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->foreignId('status_id')->constrained();
+            $table->string('workshop');
+            $table->string('equipment');
             $table->string('inventory', 6);
+            $table->string('priority');
             $table->date('date');
             $table->text('description');
             $table->text('comment')->nullable();

@@ -1,6 +1,6 @@
 <x-layouts::auth :title="__('Register')">
     <div class="flex flex-col gap-6">
-        <x-auth-header :title="__('Create an account')" :description="__('Enter your details below to create your account')" />
+        <x-auth-header :title="__('Создание аккаунта')" :description="__('Введите ваши данные чтобы зарегистрироваться')" />
 
         <!-- Session Status -->
         <x-auth-session-status class="text-center" :status="session('status')" />
@@ -110,8 +110,8 @@
         </form>
 
         <div class="space-x-1 rtl:space-x-reverse text-center text-sm text-zinc-600 dark:text-zinc-400">
-            <span>{{ __('Already have an account?') }}</span>
-            <flux:link :href="route('login')" wire:navigate>{{ __('Log in') }}</flux:link>
+            <span>{{ __('Уже есть аккаунт?') }}</span>
+            <flux:link :href="route('login')" wire:navigate>{{ __('Войти') }}</flux:link>
         </div>
     </div>
 </x-layouts::auth>

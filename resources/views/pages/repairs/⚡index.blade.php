@@ -10,6 +10,19 @@ new #[Title('Мои заявки на ремонт')] class extends Component {
             'repairs' => auth()->user()->repairs()->with('status')->latest()->get(),
         ];
     }
+    public function cancel(int $repairId): void
+{
+    $user = auth()->user();
+
+    $repair = $user->repairs()->with('status')->findOrFail($repairId);
+
+    abort_unless($repair->status->title === \App\Models\Status::NEW, 403);
+
+    $repair->delete();
+
+    \Flux\Flux::toast(variant: 'success', text: 'Заявка №' . $repairId . ' отозвана.');
+}
+
 };
 ?>
 
@@ -35,8 +48,19 @@ new #[Title('Мои заявки на ремонт')] class extends Component {
     @else
         <div class="space-y-4">
             @foreach ($repairs as $repair)
-                <x-repair-card :$repair />
+                <x-repair-card :$repair :wire:key="'user-repair-' . $repair->id">
+                    @if ($repair->status->title === \App\Models\Status::NEW)
+                    <x-slot:actions>
+                        <div class="mt-4 flex justify-end border-t border-zinc-200 pt-4 dark:border-zinc-700">
+                            <flux:button wire:click="cancel({{ $repair->id }})" wire:confirm="Вы уверены, что хотите отозвать заявку?" size="sm" variant="danger">
+                                Отозвать
+                            </flux:button>
+                        </div>
+                        </x-slot:actions>
+                    @endif
+                </x-repair-card>
             @endforeach
+
         </div>
     @endif
 </div>

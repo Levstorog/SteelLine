@@ -19,7 +19,7 @@ new #[Title('Заявка на ремонт')] class extends Component {
     {
         return [
             'workshop' => ['required', Rule::in(Repair::WORKSHOPS)],
-            'equipment' => ['required', Rule::in(Repair::EQUIPMENT)],
+            'equipment' => [Rule::exists('equipment', 'title')->where('workshop', $this->workshop), Rule::in(Repair::EQUIPMENT)],
             'inventory' => ['required', 'regex:/^\d{6}$/'],
             'priority' => ['required', Rule::in(Repair::PRIORITIES)],
             'date' => ['required', 'date', 'after_or_equal:today'],
@@ -42,6 +42,32 @@ new #[Title('Заявка на ремонт')] class extends Component {
 
         return $this->redirectRoute('repairs.index', navigate: true);
     }
+    public function updatedWorkshop(): void
+    {
+        $this->equipment = '';
+        $this->inventory = '';
+    }
+
+    public function updatedEquipment(string $value): void
+    {
+        $item = \App\Models\Equipment::where('workshop', $this->workshop)
+            ->where('title', $value)
+            ->first();
+
+        if ($item) {
+            $this->inventory = $item->inventory;
+        }
+    }
+
+    public function with(): array
+    {
+        return [
+            'equipmentList' => $this->workshop
+                ? \App\Models\Equipment::where('workshop', $this->workshop)->pluck('title')
+                : collect(),
+        ];
+    }
+
 };
 ?>
 
@@ -49,15 +75,15 @@ new #[Title('Заявка на ремонт')] class extends Component {
     <flux:heading size="xl" class="mb-6">Заявка на ремонт</flux:heading>
 
     <form wire:submit="save" class="grid grid-cols-1 gap-6 sm:grid-cols-2">
-        <flux:select wire:model="workshop" label="Цех" placeholder="Выберите цех" required>
-            @foreach (\App\Models\Repair::WORKSHOPS as $item)
-                <flux:select.option :value="$item">{{ $item }}</flux:select.option>
+        <flux:select wire:model.live="workshop" label="Цех" placeholder="Выберите цех" required>
+            @foreach (Repair::WORKSHOPS as $equipmentList)
+                <flux:select.option :value="$equipmentList">{{ $equipmentList }}</flux:select.option>
             @endforeach
         </flux:select>
 
-        <flux:select wire:model="equipment" label="Оборудование" placeholder="Выберите оборудование" required>
-            @foreach (\App\Models\Repair::EQUIPMENT as $item)
-                <flux:select.option :value="$item">{{ $item }}</flux:select.option>
+        <flux:select wire:model.live="equipment" label="Оборудование" placeholder="Выберите оборудование" required>
+            @foreach (Repair::EQUIPMENT as $equipmentList)
+                <flux:select.option :value="$equipmentList">{{ $equipmentList }}</flux:select.option>
             @endforeach
         </flux:select>
 
@@ -68,7 +94,7 @@ new #[Title('Заявка на ремонт')] class extends Component {
 
         <div class="sm:col-span-2">
             <flux:radio.group wire:model="priority" label="Приоритет">
-                @foreach (\App\Models\Repair::PRIORITIES as $item)
+                @foreach (Repair::PRIORITIES as $item)
                     <flux:radio :value="$item" :label="$item" />
                 @endforeach
             </flux:radio.group>

@@ -11,7 +11,7 @@
             </flux:sidebar.header>
 
             <flux:sidebar.nav>
-            <flux:sidebar.group :heading="__('Platform')" class="grid">
+            <flux:sidebar.group :heading="__('Платформа')" class="grid">
                 @if (auth()->user()?->isAdmin())
                     <flux:sidebar.item icon="clipboard-document-list" :href="route('admin.repairs')" :current="request()->routeIs('admin.repairs')" wire:navigate>
                         Все заявки
@@ -65,7 +65,7 @@
 
                     <flux:menu.radio.group>
                         <flux:menu.item :href="route('profile.edit')" icon="cog" wire:navigate>
-                            {{ __('Settings') }}
+                            {{ __('Настройки') }}
                         </flux:menu.item>
                     </flux:menu.radio.group>
 
@@ -80,7 +80,7 @@
                             class="w-full cursor-pointer"
                             data-test="logout-button"
                         >
-                            {{ __('Log out') }}
+                            {{ __('Выйти') }}
                         </flux:menu.item>
                     </form>
                 </flux:menu>

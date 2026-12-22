@@ -16,6 +16,7 @@
 @endphp
 
 <div class="rounded-xl border border-zinc-200 bg-white p-5 shadow-xs dark:border-zinc-700 dark:bg-zinc-900">
+
     <div class="flex flex-wrap items-start justify-between gap-3">
         <div>
             <flux:heading size="lg">
@@ -42,7 +43,26 @@
             <dt class="text-zinc-500">Комментарий механика</dt>
             <dd class="break-words">{{ $repair->comment }}</dd>
         @endif
+
+        @if ($repair->histories->isNotEmpty())
+            <dt class="text-zinc-500">История изменений</dt>
+            <dd>
+                <ul class="space-y-1 text-xs text-zinc-600 dark:text-zinc-400">
+                    @foreach ($repair->histories as $item)
+                        <li>
+                            {{ $item->created_at->format('d.m.Y H:i') }} —
+                            <span class="font-medium">{{ $item->status->title }}</span>
+                            ({{ $item->user->fullName() }})
+                            @if ($item->comment)
+                                : «{{ $item->comment }}»
+                            @endif
+                        </li>
+                    @endforeach
+                </ul>
+            </dd>
+        @endif
     </dl>
+
 
     {{ $actions ?? '' }}
 </div>

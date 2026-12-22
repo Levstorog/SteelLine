@@ -4,6 +4,7 @@ use App\Models\Repair;
 use App\Models\Status;
 use Livewire\Attributes\Title;
 use Livewire\Component;
+use Flux\Flux;
 
 new #[Title('Все заявки')] class extends Component {
     public array $statusIds = [];
@@ -18,17 +19,25 @@ new #[Title('Все заявки')] class extends Component {
         }
     }
 
+    public string $priorityFilter = '';
+
     public function with(): array
     {
+        $query = Repair::with(['user', 'status'])
+            ->when($this->priorityFilter !== '', fn ($q) => $q->where('priority', $this->priorityFilter))
+            ->orderByRaw("CASE WHEN priority = 'аварийный' THEN 0 ELSE 1 END")
+            ->orderBy('date');
+
         return [
-            'repairs' => Repair::with(['user', 'status'])->latest()->get(),
+            'repairs' => $query->get(),
             'statuses' => Status::orderBy('id')->get(),
         ];
     }
 
+
     public function save(int $repairId): void
     {
-        abort_unless(auth()->user?->isAdmin(), 403);
+        abort_unless(auth()->user()?->isAdmin(), 403);
 
         $repair = Repair::findOrFail($repairId);
         $status = Status::findOrFail($this->statusIds[$repairId] ?? 0);
@@ -39,19 +48,43 @@ new #[Title('Все заявки')] class extends Component {
             ["comments.$repairId.required" => 'Укажите причину отклонения заявки.'],
         );
 
+        $newComment = trim($this->comments[$repairId] ?? '') ?: null;
+        $changed = $repair->status_id !== $status->id || $repair->comment !== $newComment;
+
         $repair->update([
             'status_id' => $status->id,
-            'comment' => trim($this->comments[$repairId] ?? '') ?: null,
+            'comment' => $newComment,
         ]);
 
-        \Flux\Flux::toast(variant: 'success', text: 'Заявка №' . $repair->id . ' сохранена');
+        if ($changed) {
+            $repair->histories()->create([
+                'user_id' => auth()->id(),
+                'status_id' => $status->id,
+                'comment' => $newComment,
+            ]);
+        }
+
+
+
+        Flux::toast(variant: 'success', text: 'Заявка №' . $repair->id . ' сохранена');
     }
 };
 ?>
 
 <div class="mx-auto max-w-4xl">
-    <flux:heading size="xl" class="mb-6">Все заявки на ремонт</flux:heading>
+    <div class="flex justify-between">
 
+        <flux:heading size="xl" class="mb-6">Все заявки на ремонт</flux:heading>
+        
+        <div class="w-full sm:w-56">
+            <flux:select wire:model.live="priorityFilter" aria-label="Фильтр по приоритету">
+                <flux:select.option value="">Все приоритеты</flux:select.option>
+                @foreach (\App\Models\Repair::PRIORITIES as $priority)
+                <flux:select.option :value="$priority">{{ $priority }}</flux:select.option>
+                @endforeach
+            </flux:select>
+        </div>
+    </div>
     @if ($repairs->isEmpty())
         <p class="py-12 text-center text-zinc-500">
             Заявок на ремонт пока нет.

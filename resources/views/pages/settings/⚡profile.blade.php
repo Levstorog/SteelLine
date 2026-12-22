@@ -96,16 +96,14 @@ new #[Title('Profile settings')] class extends Component {
 <section class="w-full">
     @include('partials.settings-heading')
 
-    <flux:heading level="2" class="sr-only">{{ __('Profile settings') }}</flux:heading>
+    <flux:heading level="2" class="sr-only">{{ __('Настройки аккаунта') }}</flux:heading>
 
-    <x-pages::settings.layout :heading="__('Profile')" :subheading="__('Update your name and email address')">
+    <x-pages::settings.layout :heading="__('Аккаунт')" :subheading="__('Изменить данные аккаунта')">
         <form wire:submit="updateProfileInformation" class="my-6 w-full space-y-6">
+            
             <flux:input wire:model="lastname" label="Фамилия" type="text" required autofocus autocomplete="family-name" />
-
             <flux:input wire:model="firstname" label="Имя" type="text" required autocomplete="given-name" />
-
             <flux:input wire:model="middlename" label="Отчество" type="text" autocomplete="additional-name" />
-
             <flux:input wire:model="tel" label="Телефон" type="tel" required autocomplete="tel" />
 
             <div>
@@ -133,7 +131,7 @@ new #[Title('Profile settings')] class extends Component {
             <div class="flex items-center gap-4">
                 <div class="flex items-center justify-end">
                     <flux:button variant="primary" type="submit" class="w-full" data-test="update-profile-button">
-                        {{ __('Save') }}
+                        {{ __('Сохранить') }}
                     </flux:button>
                 </div>
             </div>

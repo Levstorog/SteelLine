@@ -29,4 +29,7 @@ class Repair extends Model
     public function status() {
         return $this->belongsTo(Status::class);
     }
+    public function histories() {
+        return $this->hasMany(RepairHistory::class)->latest();
+    }
 }
